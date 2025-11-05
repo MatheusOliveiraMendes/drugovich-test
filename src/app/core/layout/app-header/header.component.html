@@ -1,3 +1,20 @@
-<a routerLink="/">
-    <img class="logo" src="/assets/logo.png"/>
-</a>
+<div class="header-shell">
+  <a class="header-shell__brand" routerLink="/">
+    <span class="brand-logo">
+      <img class="logo" src="/assets/logo.png" alt="Drugovich" />
+    </span>
+    <span class="brand-copy">
+      <span class="brand-name">Drugovich CRM</span>
+      <span class="brand-tagline">Clients & Relationships</span>
+    </span>
+  </a>
+
+  <div class="header-shell__actions">
+    <nav class="header-nav">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Clients</a>
+    </nav>
+    <a class="header-cta" routerLink="/cliente">
+      + New Client
+    </a>
+  </div>
+</div>
