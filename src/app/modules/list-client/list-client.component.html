@@ -1,31 +1,65 @@
-<div class="title-bar">
-  <img class="account-icon" src="/assets/clientIcon.svg"/>
-  <div class="title">Listagem de Clientes</div>
-  <a routerLink="/cliente">
-    <button class="create-button">
-      <img src="/assets/plusIcon.svg"/>
-      <span>NOVO</span>
-    </button>
-  </a>
-</div>
+<section class="list-shell">
+  <header class="list-shell__header">
+    <div class="header-copy">
+      <span class="eyebrow">Client dashboard</span>
+      <h1>Client directory</h1>
+      <p>Oversee your customer base and keep every record up to date at a glance.</p>
+    </div>
+    <a class="primary-action" routerLink="/cliente">
+      <span class="primary-action__icon">+</span>
+      <span>New client</span>
+    </a>
+  </header>
 
-<table>
-  <tbody>
-    <tr *ngFor="let client of clients">
-      <td class="name-cell fit-cell">{{client.name}}</td>
-      <td class="cnpj-cell">{{client.cnpj}}</td>
-      <td class="status-cell">
-        <div class="status-display" [class.inactive]="client.status === 'Inativo'"></div>
-        {{client.status}}
-      </td>
-      <td class="edit-cell fit-cell">
-        <a [routerLink]="'/cliente/' + client.id">
-          <button class="edit-button">EDITAR</button>
-        </a>
-      </td>
-    </tr>
-  </tbody>
-  <tfoot>
-    Exibindo {{clients.length}} de {{clients.length}} client{{clients.length === 1 ? "e" : "es"}}
-  </tfoot>
-</table>
+  <div class="list-shell__content" *ngIf="clients.length > 0; else emptyState">
+    <div class="table-card">
+      <div class="table-card__meta">
+        <span class="meta-count">
+          {{clients.length}} client{{clients.length === 1 ? '' : 's'}}
+        </span>
+        <span class="meta-sub">Last updated just now</span>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>CNPJ</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let client of clients">
+              <td class="client-cell">
+                <span class="client-name">{{client.name}}</span>
+                <span class="client-id" *ngIf="client.id">ID {{client.id}}</span>
+              </td>
+              <td class="cnpj-cell">{{client.cnpj}}</td>
+              <td class="status-cell">
+                <span class="status-pill" [class.inactive]="isInactive(client.status)">
+                  <span class="status-dot"></span>
+                  {{statusLabel(client.status)}}
+                </span>
+              </td>
+              <td class="action-cell">
+                <div class="action-group">
+                  <a [routerLink]="'/cliente/' + client.id" class="ghost-button">Edit</a>
+                  <button type="button" class="danger-button" (click)="onDelete(client)">Delete</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #emptyState>
+    <div class="empty-state">
+      <div class="empty-icon">🙂</div>
+      <h2>No clients yet</h2>
+      <p>Click "New client" to create the first record.</p>
+    </div>
+  </ng-template>
+</section>

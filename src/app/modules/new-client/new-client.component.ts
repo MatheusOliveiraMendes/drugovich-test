@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ClientStatus } from 'src/app/core/model/client.model';
 import { ClientService } from 'src/app/core/service/client.service';
 
@@ -12,6 +12,22 @@ import { ClientService } from 'src/app/core/service/client.service';
 export class NewClientComponent {
 
   clientId?: number;
+  isEditing = false;
+
+  readonly statusOptions: Array<{ label: string; value: ClientStatus; description: string; inputId: string }> = [
+    {
+      label: 'Active',
+      value: 'Ativo',
+      description: 'Visible and available across the platform.',
+      inputId: 'status-active'
+    },
+    {
+      label: 'Inactive',
+      value: 'Inativo',
+      description: 'Keeps the record without granting access.',
+      inputId: 'status-inactive'
+    }
+  ];
 
   client = new FormGroup({
     name: new FormControl("", { nonNullable: true, validators: [Validators.required] }),
@@ -22,14 +38,24 @@ export class NewClientComponent {
   constructor(
     private clientService: ClientService,
     private route: ActivatedRoute,
+    private router: Router,
   ) {}
 
   ngOnInit() {
     this.route.params.subscribe(params => {
-      this.clientId = params['id'];
-      if (this.clientId) {
+      const idParam = params['id'];
+      const parsedId = idParam !== undefined ? Number(idParam) : undefined;
+      const hasValidId = parsedId !== undefined && !Number.isNaN(parsedId);
+
+      this.clientId = hasValidId ? parsedId : undefined;
+      this.isEditing = hasValidId;
+
+      if (this.clientId !== undefined) {
         this.clientService.fetchClient(this.clientId)
-          .subscribe(client => this.client.patchValue(client));
+          .subscribe(client => this.client.patchValue({
+            ...client,
+            status: this.normalizeStatus(client.status)
+          }));
       }
     });
   }
@@ -40,11 +66,38 @@ export class NewClientComponent {
   }
 
   saveClient() {
-    if (this.clientId)
+    if (this.clientId !== undefined) {
       this.clientService.updateClient(this.clientId, this.client.getRawValue())
-        .subscribe(res => this.client.patchValue(res));
-    else
+        .subscribe({
+          next: (res) => {
+            this.client.patchValue({
+              ...res,
+              status: this.normalizeStatus(res.status)
+            }, { emitEvent: false });
+            this.navigateToList();
+          }
+        });
+    } else {
       this.clientService.createClient(this.client.getRawValue())
-        .subscribe(res => this.client.patchValue(res));
+        .subscribe({
+          next: (res) => {
+            this.client.patchValue({
+              ...res,
+              status: this.normalizeStatus(res.status)
+            }, { emitEvent: false });
+            this.navigateToList();
+          }
+        });
+    }
+  }
+
+  private normalizeStatus(status: ClientStatus): ClientStatus {
+    if (status === 'Active') return 'Ativo';
+    if (status === 'Inactive') return 'Inativo';
+    return status;
+  }
+
+  private navigateToList(): void {
+    this.router.navigate(['/clientes']);
   }
 }

@@ -1,4 +1,4 @@
-export type ClientStatus = "Ativo" | "Inativo";
+export type ClientStatus = "Ativo" | "Inativo" | "Active" | "Inactive";
 
 export interface Client {
     id?: number;

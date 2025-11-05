@@ -24,4 +24,8 @@ export class ClientService {
   updateClient(id: number, client: Client) {
     return this.http.put<Client>(`${this.baseUrl}/clients/${id}`, client);
   }
+
+  deleteClient(id: number) {
+    return this.http.delete<void>(`${this.baseUrl}/clients/${id}`);
+  }
 }

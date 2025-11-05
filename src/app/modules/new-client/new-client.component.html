@@ -1,39 +1,71 @@
-<div class="title-bar">
-  <img class="account-icon" src="/assets/clientIcon.svg"/>
-  <div class="title">Novo Cliente</div>
-</div>
+<section class="form-shell">
+  <header class="form-shell__header">
+    <div class="header-copy">
+      <span class="eyebrow">{{ isEditing ? 'Update registration' : 'New registration' }}</span>
+      <h1>{{ isEditing ? 'Edit client' : 'New client' }}</h1>
+      <p>
+        {{ isEditing ? 'Adjust the client information below and save your changes.' :
+        'Complete the form below to add a fresh client record to the directory.' }}
+      </p>
+    </div>
+  </header>
 
-<form class="client-form" #ngForm="ngForm" [formGroup]="client" (ngSubmit)="submitClient()">
-  <div class="field" [class.invalid]="client.controls.name.errors && ngForm.submitted">
-    <label for="name">Nome</label>
-    <input
-      id="name"
-      formControlName="name"
-      autocomplete="off"
-    />
-    <small *ngIf="client.controls.name.errors && ngForm.submitted">
-      <div *ngIf="client.controls.name.errors['required']">Campo obrigatório</div>
-    </small>
-  </div>
-  <div class="field" [class.invalid]="client.controls.cnpj.invalid && ngForm.submitted">
-    <label for="cnpj">CNPJ</label>
-    <input
-      id="cnpj"
-      mask="00.000.000/0000-00"
-      formControlName="cnpj"
-      autocomplete="off"
-    />
-    <small *ngIf="client.controls.cnpj.errors && ngForm.submitted">
-      <div *ngIf="client.controls.cnpj.errors['required']">Campo obrigatório</div>
-      <div *ngIf="client.controls.cnpj.errors['minlength']">Preencha o campo completamente</div>
-    </small>
-  </div>
-  <div class="field">
-    <label for="status">Status</label>
-    <select id="status" formControlName="status">
-      <option value="Ativo">Ativo</option>
-      <option value="Inativo">Inativo</option>
-    </select>
-  </div>
-  <button class="save-button" type="submit">SALVAR</button>
-</form>
+  <form class="client-form" #ngForm="ngForm" [formGroup]="client" (ngSubmit)="submitClient()">
+    <div class="form-grid">
+      <div class="field" [class.invalid]="client.controls.name.errors && ngForm.submitted">
+        <label for="name">Full name</label>
+        <input
+          id="name"
+          formControlName="name"
+          autocomplete="off"
+          placeholder="Client full name"
+        />
+        <small *ngIf="client.controls.name.errors && ngForm.submitted">
+          <div *ngIf="client.controls.name.errors['required']">Required field</div>
+        </small>
+      </div>
+      <div class="field" [class.invalid]="client.controls.cnpj.invalid && ngForm.submitted">
+        <label for="cnpj">CNPJ</label>
+        <input
+          id="cnpj"
+          mask="00.000.000/0000-00"
+          formControlName="cnpj"
+          autocomplete="off"
+          placeholder="00.000.000/0000-00"
+        />
+        <small *ngIf="client.controls.cnpj.errors && ngForm.submitted">
+          <div *ngIf="client.controls.cnpj.errors['required']">Required field</div>
+          <div *ngIf="client.controls.cnpj.errors['minlength']">Please complete the field</div>
+        </small>
+      </div>
+      <div class="field field--status">
+        <label class="field-label" id="status-label" [attr.for]="statusOptions[0]?.inputId">Status</label>
+        <div class="status-toggle" role="radiogroup" aria-labelledby="status-label">
+          <label
+            class="status-option"
+            *ngFor="let option of statusOptions"
+            [class.selected]="client.controls.status.value === option.value"
+            [attr.for]="option.inputId"
+          >
+            <input
+              class="status-option__input"
+              type="radio"
+              [id]="option.inputId"
+              [value]="option.value"
+              formControlName="status"
+              [attr.aria-label]="option.label"
+            />
+            <span class="status-option__indicator" [class.inactive]="option.value === 'Inativo'"></span>
+            <span class="status-option__content">
+              <span class="status-option__label">{{option.label}}</span>
+              <span class="status-option__description">{{option.description}}</span>
+            </span>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="form-footer">
+      <button class="save-button" type="submit">{{ isEditing ? 'Save changes' : 'Save client' }}</button>
+    </div>
+  </form>
+</section>
